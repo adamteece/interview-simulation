@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boomi Platform — Interview Simulation</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --navy: #0B1B2B;
+    --slate: #1E2D3D;
+    --card-bg: #FFFFFF;
+    --border: #E2E8F0;
+    --text-primary: #0B1B2B;
+    --text-secondary: #5A6B7D;
+    --accent: #0066FF;
+    --accent-hover: #0052CC;
+    --success: #00875A;
+    --success-bg: #E6F4EF;
+    --surface: #F5F7FA;
+    --orange: #F26522;
+  }
+
+  body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    background: var(--surface);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+
+  /* Top nav */
+  .topbar {
+    background: var(--navy);
+    height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 32px;
+  }
+  .topbar-logo {
+    color: #fff;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.3px;
+  }
+  .topbar-logo span { color: var(--orange); }
+  .topbar-nav { display: flex; gap: 24px; }
+  .topbar-nav a {
+    color: #94A3B8;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+  .topbar-nav a:hover, .topbar-nav a.active { color: #fff; }
+
+  /* Page layout */
+  .page { max-width: 960px; margin: 0 auto; padding: 32px 24px; }
+  .page-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .page-subtitle {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  /* Card grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .card-badge {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 3px 10px;
+    border-radius: 99px;
+  }
+  .card-badge.active {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+  .card-badge.inactive {
+    background: #FFF3E0;
+    color: #E65100;
+  }
+  .card-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+
+  /* Regular buttons (NOT in shadow DOM) */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: #94A3B8; color: var(--text-primary); }
+
+  .card-actions { display: flex; gap: 10px; }
+
+  /* Answer key panel */
+  .answer-key {
+    background: #FFFDE7;
+    border: 2px dashed #F9A825;
+    border-radius: 10px;
+    padding: 24px;
+    margin-top: 40px;
+    display: none;
+  }
+  .answer-key.visible { display: block; }
+  .answer-key h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #E65100;
+    margin-bottom: 16px;
+  }
+  .answer-key h4 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 16px;
+    margin-bottom: 8px;
+  }
+  .answer-key p, .answer-key li {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #333;
+  }
+  .answer-key ul { padding-left: 20px; margin-bottom: 8px; }
+  .answer-key code {
+    background: #FFF8E1;
+    border: 1px solid #FFE082;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12.5px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    color: #BF360C;
+  }
+  .answer-key pre {
+    background: var(--navy);
+    color: #E2E8F0;
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    overflow-x: auto;
+    margin: 8px 0;
+    line-height: 1.6;
+  }
+  .answer-key pre .comment { color: #6B8A9E; }
+  .answer-key pre .highlight { color: #FFCC02; font-weight: 600; }
+
+  /* Toggle button */
+  .toggle-answer {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 40px;
+    padding: 10px 20px;
+    background: #FFF8E1;
+    border: 2px solid #F9A825;
+    border-radius: 8px;
+    color: #E65100;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .toggle-answer:hover { background: #FFF3C4; }
+
+  /* Scenario prompt bar */
+  .scenario-bar {
+    background: linear-gradient(135deg, #0B1B2B 0%, #1a3a5c 100%);
+    color: #fff;
+    padding: 20px 24px;
+    border-radius: 10px;
+    margin-bottom: 28px;
+  }
+  .scenario-bar h2 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+  .scenario-bar p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #CBD5E1;
+  }
+  .scenario-bar p strong { color: #fff; }
+  .scenario-bar .current-rule {
+    display: inline-block;
+    margin-top: 10px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 13px;
+    color: #FFCC02;
+  }
+</style>
+</head>
+<body>
+
+<!-- Top navigation -->
+<div class="topbar">
+  <div class="topbar-logo">boomi<span>.</span></div>
+  <nav class="topbar-nav">
+    <a href="#">Dashboard</a>
+    <a href="#" class="active">Integration Hub</a>
+    <a href="#">API Management</a>
+    <a href="#">Settings</a>
+  </nav>
+</div>
+
+<div class="page">
+
+  <!-- Interview scenario prompt -->
+  <div class="scenario-bar">
+    <h2>Interview Scenario</h2>
+    <p>
+      We've tagged the <strong>"Activate"</strong> button on the <strong>Smart Connector</strong> card (bottom-left) in Pendo to track adoption clicks.
+      The tag rule was set up using Pendo's visual tagger, but <strong>no click events are being captured</strong> even though users are definitely clicking it.
+      The current tag rule in Pendo is:
+    </p>
+    <div class="current-rule">platform-action:nth-child(1)</div>
+    <p style="margin-top: 10px;">
+      <strong>Ask the candidate:</strong> "Can you open the inspector and figure out why this tag rule isn't capturing clicks? What would the corrected rule need to look like?"
+    </p>
+  </div>
+
+  <!-- Page heading -->
+  <h1 class="page-title">Integration Hub</h1>
+  <p class="page-subtitle">Manage your connectors and data pipelines</p>
+
+  <!-- Card grid -->
+  <div class="card-grid">
+
+    <!-- Card 1: Regular DOM (works fine with Pendo) -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Data Pipeline</span>
+        <span class="card-badge active">Active</span>
+      </div>
+      <p class="card-desc">Sync customer records from Salesforce to your data warehouse on a recurring schedule.</p>
+      <div class="card-actions">
+        <button class="btn btn-primary" data-feature="pipeline-configure">Configure</button>
+        <button class="btn btn-secondary" data-feature="pipeline-logs">View Logs</button>
+      </div>
+    </div>
+
+    <!-- Card 2: Regular DOM (works fine with Pendo) -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">API Gateway</span>
+        <span class="card-badge active">Active</span>
+      </div>
+      <p class="card-desc">Monitor and manage inbound API traffic with rate limiting and authentication controls.</p>
+      <div class="card-actions">
+        <button class="btn btn-primary" data-feature="api-manage">Manage</button>
+        <button class="btn btn-secondary" data-feature="api-docs">API Docs</button>
+      </div>
+    </div>
+
+    <!-- Card 3: SHADOW DOM — This is the one that breaks Pendo tagging -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Smart Connector</span>
+        <span class="card-badge inactive">Inactive</span>
+      </div>
+      <p class="card-desc">AI-assisted connector that auto-maps fields between source and target systems.</p>
+      <div class="card-actions" id="shadow-host-area">
+        <!-- Shadow DOM buttons rendered by custom element below -->
+        <platform-action type="primary" label="Activate" feature="smart-activate"></platform-action>
+        <platform-action type="secondary" label="Preview" feature="smart-preview"></platform-action>
+      </div>
+    </div>
+
+    <!-- Card 4: Regular DOM -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Flow Builder</span>
+        <span class="card-badge active">Active</span>
+      </div>
+      <p class="card-desc">Design integration flows visually with a drag-and-drop canvas and pre-built templates.</p>
+      <div class="card-actions">
+        <button class="btn btn-primary" data-feature="flow-open">Open Builder</button>
+        <button class="btn btn-secondary" data-feature="flow-templates">Templates</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Toggle answer key -->
+  <button class="toggle-answer" onclick="toggleAnswer()">
+    🔑 Show / Hide Answer Key (Interviewer Only)
+  </button>
+
+  <!-- Answer key -->
+  <div class="answer-key" id="answerKey">
+    <h3>🔑 Answer Key — For Interviewer Reference</h3>
+
+    <h4>What the candidate should discover:</h4>
+    <ul>
+      <li>The <strong>"Activate"</strong> and <strong>"Preview"</strong> buttons on the Smart Connector card are rendered inside a <strong>Shadow DOM</strong>, created by the <code>&lt;platform-action&gt;</code> custom element.</li>
+      <li>When they inspect the button, they should see a <code>#shadow-root (open)</code> node in the Elements panel between the host element and the actual <code>&lt;button&gt;</code>.</li>
+      <li>The current tag rule <code>platform-action:nth-child(1)</code> targets the <strong>host element</strong>, not the actual clickable <code>&lt;button&gt;</code> inside the shadow tree. That's why Pendo doesn't capture the click — the click target is inside the shadow boundary.</li>
+    </ul>
+
+    <h4>What the corrected selector could look like:</h4>
+    <p>In Pendo's tag editor, Shadow DOM piercing typically uses a chained selector. The candidate should articulate something like:</p>
+    <pre><span class="comment">/* The host element (what we have now — doesn't reach the button) */</span>
+platform-action:nth-child(1)
+
+<span class="comment">/* A corrected rule that pierces into the shadow root */</span>
+<span class="highlight">platform-action[feature="smart-activate"]</span> <span class="comment">→ shadow →</span> <span class="highlight">button[role="button"]</span>
+
+<span class="comment">/* Or using Pendo's custom CSS rule syntax (varies by version): */</span>
+<span class="highlight">platform-action[feature="smart-activate"] /deep/ button</span>
+<span class="highlight">platform-action[feature="smart-activate"]::shadow button</span></pre>
+
+    <p style="margin-top: 10px;">The exact syntax depends on Pendo's version and configuration, but the key insight is that the candidate needs to:</p>
+    <ol style="padding-left: 20px; margin-top: 8px;">
+      <li>Recognize the shadow boundary exists</li>
+      <li>Identify the host element (<code>platform-action</code>) and use a stable attribute like <code>[feature="smart-activate"]</code> rather than a fragile positional selector</li>
+      <li>Pierce through the shadow root to target the inner <code>&lt;button&gt;</code></li>
+      <li><strong>Bonus:</strong> Suggest that engineering add a <code>part</code> attribute to the inner button so it can be targeted with <code>::part()</code></li>
+    </ol>
+
+    <h4>Bonus observations a strong candidate might make:</h4>
+    <ul>
+      <li>The other three cards use regular DOM buttons (no shadow) — Pendo's visual tagger would work fine on those.</li>
+      <li>The host element has a useful <code>feature</code> attribute, which is more stable than <code>:nth-child()</code>.</li>
+      <li>They might suggest the engineering team expose a <code>part="action-button"</code> attribute on the inner button, enabling the standard CSS <code>::part(action-button)</code> selector.</li>
+      <li>They might note that this shadow root is <strong>open</strong> (accessible via JS) vs. closed, which affects what tooling can do.</li>
+    </ul>
+
+    <h4>Red flags:</h4>
+    <ul>
+      <li>Can't find or identify the shadow root in the inspector</li>
+      <li>Doesn't understand why the current selector doesn't work</li>
+      <li>Only solution is "ask engineering to change it" without explaining what specifically to change</li>
+      <li>Suggests a regular CSS selector and doesn't realize it won't cross the shadow boundary</li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+  // Define the custom element with Shadow DOM
+  class PlatformAction extends HTMLElement {
+    constructor() {
+      super();
+      const shadow = this.attachShadow({ mode: 'open' });
+      const type = this.getAttribute('type') || 'primary';
+      const label = this.getAttribute('label') || 'Action';
+
+      shadow.innerHTML = `
+        <style>
+          :host { display: inline-flex; }
+          button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s;
+          }
+          button.primary {
+            background: #0066FF;
+            color: #fff;
+          }
+          button.primary:hover { background: #0052CC; }
+          button.secondary {
+            background: transparent;
+            color: #5A6B7D;
+            border: 1px solid #E2E8F0;
+          }
+          button.secondary:hover { border-color: #94A3B8; color: #0B1B2B; }
+        </style>
+        <button class="${type}" role="button">${label}</button>
+      `;
+    }
+  }
+
+  customElements.define('platform-action', PlatformAction);
+
+  // Toggle answer key visibility
+  function toggleAnswer() {
+    document.getElementById('answerKey').classList.toggle('visible');
+  }
+</script>
+
+</body>
+</html>
